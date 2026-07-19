@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MASD PC SHOP STOCKS</title>
+<style>
+  :root{
+    --blue:#1d5fd6;
+    --blue-dark:#123d8c;
+    --blue-light:#e8f0fe;
+    --black:#12141a;
+    --gray:#5b6270;
+    --gray-light:#eef1f6;
+    --white:#ffffff;
+    --danger:#d6341d;
+    --warning:#e08a00;
+    --success:#1a9e5a;
+    --radius:10px;
+    --shadow:0 2px 10px rgba(18,20,26,0.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI',Roboto,Arial,sans-serif;
+    background:var(--gray-light);
+    color:var(--black);
+    display:flex;
+    height:100vh;
+    overflow:hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar{
+    width:220px;
+    background:var(--black);
+    color:var(--white);
+    display:flex;
+    flex-direction:column;
+    flex-shrink:0;
+  }
+  .sidebar .logo{
+    padding:20px 20px;
+    font-size:15.5px;
+    font-weight:700;
+    border-bottom:1px solid #262a35;
+    letter-spacing:0.5px;
+    line-height:1.5;
+  }
+  .sidebar .logo span{color:var(--blue);}
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px 20px;
+    cursor:pointer;
+    color:#c6cad3;
+    font-size:14.5px;
+    border-left:3px solid transparent;
+    transition:0.15s;
+  }
+  .nav-item:hover{background:#1c1f28;color:var(--white);}
+  .nav-item.active{
+    background:#1c1f28;
+    color:var(--white);
+    border-left:3px solid var(--blue);
+    font-weight:600;
+  }
+  .sidebar-footer{
+    margin-top:auto;
+    padding:16px 20px;
+    font-size:11.5px;
+    color:#5a5f6b;
+    border-top:1px solid #262a35;
+  }
+
+  /* MAIN */
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+  .topbar{
+    background:var(--white);
+    padding:16px 28px;
+    border-bottom:1px solid #e1e4ea;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .topbar h1{font-size:19px;font-weight:700;}
+  .topbar .date{color:var(--gray);font-size:13px;}
+  .content{flex:1;overflow-y:auto;padding:24px 28px;}
+
+  .page{display:none;}
+  .page.active{display:block;}
+
+  /* CARDS / GRID */
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:16px;
+    margin-bottom:24px;
+  }
+  .stat-card{
+    background:var(--white);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    box-shadow:var(--shadow);
+    border-top:3px solid var(--blue);
+  }
+  .stat-card .label{font-size:12.5px;color:var(--gray);text-transform:uppercase;letter-spacing:0.5px;}
+  .stat-card .value{font-size:26px;font-weight:700;margin-top:6px;}
+  .stat-card.warn{border-top-color:var(--warning);}
+  .stat-card.danger{border-top-color:var(--danger);}
+
+  .panel{
+    background:var(--white);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px;
+    margin-bottom:20px;
+  }
+  .panel h2{font-size:16px;margin-bottom:14px;}
+
+  /* TABLE */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th{
+    text-align:left;
+    padding:10px 12px;
+    background:var(--blue-light);
+    color:var(--blue-dark);
+    font-weight:600;
+    font-size:12.5px;
+    text-transform:uppercase;
+    letter-spacing:0.3px;
+  }
+  td{padding:10px 12px;border-bottom:1px solid #eef0f4;}
+  tr:hover td{background:#fafbfd;}
+  .badge{
+    padding:3px 9px;
+    border-radius:20px;
+    font-size:11.5px;
+    font-weight:600;
+  }
+  .badge.ok{background:#e5f7ee;color:var(--success);}
+  .badge.low{background:#fff3e0;color:var(--warning);}
+  .badge.out{background:#fdeceb;color:var(--danger);}
+
+  /* BUTTONS */
+  .btn{
+    border:none;
+    border-radius:7px;
+    padding:9px 16px;
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.15s;
+  }
+  .btn-primary{background:var(--blue);color:var(--white);}
+  .btn-primary:hover{background:var(--blue-dark);}
+  .btn-outline{background:var(--white);color:var(--blue);border:1px solid var(--blue);}
+  .btn-outline:hover{background:var(--blue-light);}
+  .btn-danger{background:var(--white);color:var(--danger);border:1px solid var(--danger);}
+  .btn-danger:hover{background:#fdeceb;}
+  .btn-sm{padding:5px 10px;font-size:12px;}
+  .btn-block{width:100%;}
+
+  .row-actions{display:flex;gap:6px;}
+
+  /* FORMS */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+  .form-group label{font-size:12.5px;font-weight:600;color:var(--gray);}
+  .form-group input,.form-group select{
+    padding:9px 11px;
+    border:1px solid #d7dbe3;
+    border-radius:7px;
+    font-size:13.5px;
+    outline:none;
+  }
+  .form-group input:focus,.form-group select:focus{border-color:var(--blue);}
+
+  .search-bar{
+    display:flex;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .search-bar input{
+    flex:1;
+    padding:10px 14px;
+    border:1px solid #d7dbe3;
+    border-radius:7px;
+    font-size:13.5px;
+  }
+
+  /* MODAL */
+  .modal-overlay{
+    display:none;
+    position:fixed;inset:0;
+    background:rgba(18,20,26,0.5);
+    align-items:center;justify-content:center;
+    z-index:100;
+  }
+  .modal-overlay.active{display:flex;}
+  .modal{
+    background:var(--white);
+    border-radius:var(--radius);
+    padding:24px;
+    width:420px;
+    max-width:90vw;
+    max-height:85vh;
+    overflow-y:auto;
+  }
+  .modal h2{margin-bottom:16px;font-size:17px;}
+  .modal-close{float:right;cursor:pointer;color:var(--gray);font-size:18px;}
+
+  /* POS PAGE */
+  .pos-toggle{display:flex;gap:8px;margin-bottom:14px;}
+  .toggle-btn{
+    padding:8px 16px;
+    border-radius:7px;
+    border:1px solid #d7dbe3;
+    background:var(--white);
+    color:var(--gray);
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .toggle-btn.active{background:var(--blue);color:var(--white);border-color:var(--blue);}
+  .pos-layout{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;height:calc(100vh - 168px);}
+  .product-pick-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+    gap:12px;
+    overflow-y:auto;
+    max-height:calc(100vh - 230px);
+  }
+  .product-tile{
+    background:var(--white);
+    border:1px solid #e1e4ea;
+    border-radius:var(--radius);
+    padding:14px 12px;
+    cursor:pointer;
+    text-align:center;
+    transition:0.15s;
+  }
+  .product-tile:hover{border-color:var(--blue);box-shadow:var(--shadow);}
+  .product-tile.disabled{opacity:0.4;cursor:not-allowed;}
+  .product-tile .pname{font-weight:600;font-size:13.5px;margin-bottom:4px;}
+  .product-tile .pprice{color:var(--blue);font-weight:700;font-size:14px;}
+  .product-tile .pstock{font-size:11px;color:var(--gray);margin-top:4px;}
+
+  .cart-panel{
+    background:var(--white);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    display:flex;
+    flex-direction:column;
+    padding:18px;
+  }
+  .cart-items{flex:1;overflow-y:auto;margin:12px 0;}
+  .cart-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 0;
+    border-bottom:1px solid #eef0f4;
+    font-size:13.5px;
+  }
+  .cart-row .qty-controls{display:flex;align-items:center;gap:8px;}
+  .qty-btn{
+    width:22px;height:22px;
+    border-radius:5px;
+    border:1px solid #d7dbe3;
+    background:var(--white);
+    cursor:pointer;
+    font-weight:700;
+    line-height:1;
+  }
+  .cart-totals{border-top:2px solid var(--black);padding-top:12px;}
+  .cart-totals .line{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px;}
+  .cart-totals .grand{font-size:18px;font-weight:700;color:var(--blue);}
+  .empty-cart{color:var(--gray);text-align:center;padding:30px 0;font-size:13.5px;}
+
+  /* RECEIPT */
+  #receiptArea{
+    font-family:'Courier New',monospace;
+    font-size:12.5px;
+    padding:16px;
+    background:#fff;
+    color:#000;
+    width:280px;
+  }
+  #receiptArea hr{border:none;border-top:1px dashed #000;margin:8px 0;}
+  #receiptArea .rline{display:flex;justify-content:space-between;}
+  #receiptArea .center{text-align:center;}
+
+  .empty-state{
+    text-align:center;
+    padding:50px 20px;
+    color:var(--gray);
+  }
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:#c6cad3;border-radius:4px;}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">MASD PC SHOP<br><span>STOCKS</span></div>
+  <div class="nav-item active" data-page="dashboard">📊 Dashboard</div>
+  <div class="nav-item" data-page="pos">🛒 Point of Sale</div>
+  <div class="nav-item" data-page="products">📦 Products</div>
+  <div class="nav-item" data-page="services">🔧 Services</div>
+  <div class="nav-item" data-page="expenses">💸 Expenses</div>
+  <div class="nav-item" data-page="history">🧾 Sales History</div>
+  <div class="sidebar-footer">Local-first · Data stored in this browser</div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <h1 id="pageTitle">Dashboard</h1>
+    <div class="date" id="topDate"></div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="label">Sales Today</div>
+          <div class="value" id="statSalesToday">₱0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Transactions Today</div>
+          <div class="value" id="statTxToday">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total Products</div>
+          <div class="value" id="statProducts">0</div>
+        </div>
+        <div class="stat-card warn">
+          <div class="label">Low Stock Items</div>
+          <div class="value" id="statLowStock">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Month Sales</div>
+          <div class="value" id="statMonthSales">₱0.00</div>
+        </div>
+        <div class="stat-card danger">
+          <div class="label">Month Expenses</div>
+          <div class="value" id="statExpenses">₱0.00</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Low Stock Alerts</h2>
+        <table>
+          <thead><tr><th>Product</th><th>Category</th><th>Stock Left</th><th>Status</th></tr></thead>
+          <tbody id="lowStockTable"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h2>Daily Sales Calendar</h2>
+        <div class="form-group" style="max-width:260px;">
+          <label>Select Date</label>
+          <input type="date" id="dashboardDatePicker">
+        </div>
+        <div class="stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:16px;">
+          <div class="stat-card">
+            <div class="label">Sales for Date</div>
+            <div class="value" id="dashboardDateSales">₱0.00</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Services Scheduled</div>
+            <div class="value" id="dashboardDateServices">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POS -->
+    <div class="page" id="page-pos">
+      <div class="search-bar">
+        <input type="text" id="posSearch" placeholder="Search to add to cart...">
+      </div>
+      <div class="pos-toggle">
+        <button class="toggle-btn active" id="posTabProducts">📦 Products</button>
+        <button class="toggle-btn" id="posTabServices">🔧 Services</button>
+      </div>
+      <div class="pos-layout">
+        <div class="product-pick-grid" id="posProductGrid"></div>
+
+        <div class="cart-panel">
+          <h2>Current Sale</h2>
+          <div class="cart-items" id="cartItems">
+            <div class="empty-cart">Cart is empty. Click a product to add it.</div>
+          </div>
+          <div class="cart-totals">
+            <div class="line"><span>Subtotal</span><span id="cartSubtotal">₱0.00</span></div>
+            <div class="line grand"><span>Total</span><span id="cartTotal">₱0.00</span></div>
+            <div class="form-group" style="margin-top:10px;margin-bottom:0;">
+              <label>Payment Method</label>
+              <select id="paymentMethod">
+                <option value="Cash">💵 Cash</option>
+                <option value="GCash">📱 GCash</option>
+                <option value="Credit Card">💳 Credit Card</option>
+                <option value="Bank Transfer">🏦 Bank Transfer</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-block" style="margin-top:12px;" id="completeSaleBtn">Complete Sale</button>
+            <button class="btn btn-outline btn-block" style="margin-top:8px;" id="clearCartBtn">Clear Cart</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="page" id="page-products">
+      <div class="search-bar">
+        <input type="text" id="productSearch" placeholder="Search products...">
+        <button class="btn btn-primary" id="addProductBtn">+ Add Product</button>
+      </div>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Category</th><th>Supplier</th><th>Cost</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="productsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SERVICES -->
+    <div class="page" id="page-services">
+      <div class="search-bar">
+        <input type="text" id="serviceSearch" placeholder="Search services...">
+        <button class="btn btn-primary" id="addServiceBtn">+ Add Service</button>
+      </div>
+      <div class="panel">
+        <h2 style="margin-bottom:10px;">Repair &amp; Service Menu</h2>
+        <p style="color:var(--gray);font-size:12.5px;margin-bottom:16px;">
+          Services are labor charges (e.g. "CPU Replacement", "Laptop Cleaning"). They don't use stock themselves —
+          go to <strong>Point of Sale</strong>, add the service for the labor fee, then switch to the
+          <strong>Products</strong> tab and add the part used (e.g. "CPU") so it's deducted from stock automatically.
+        </p>
+        <table>
+          <thead><tr><th>Service Name</th><th>Description</th><th>Price</th><th>Actions</th></tr></thead>
+          <tbody id="servicesTable"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <h2 style="margin:0;">Service Bookings</h2>
+          <button class="btn btn-primary" id="addBookingBtn">+ Add Booking</button>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="bookingSearch" placeholder="Search bookings...">
+        </div>
+        <table>
+          <thead><tr><th>Date</th><th>Customer</th><th>Service</th><th>Type</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead>
+          <tbody id="bookingsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EXPENSES -->
+    <div class="page" id="page-expenses">
+      <div class="search-bar">
+        <button class="btn btn-primary" id="addExpenseBtn">+ Add Expense</button>
+      </div>
+      <div class="panel">
+        <h2>Expenses</h2>
+        <table>
+          <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Actions</th></tr></thead>
+          <tbody id="expensesTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="page" id="page-history">
+      <div class="panel">
+        <h2>Sales History</h2>
+        <table>
+          <thead><tr><th>Receipt #</th><th>Date/Time</th><th>Items Purchased</th><th>Payment</th><th>Total</th><th>Status</th><th>Return Reason</th><th>Actions</th></tr></thead>
+          <tbody id="historyTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="productModalOverlay">
+  <div class="modal">
+    <span class="modal-close" id="closeProductModal">✕</span>
+    <h2 id="productModalTitle">Add Product</h2>
+    <input type="hidden" id="editProductId">
+    <div class="form-group">
+      <label>Product Name</label>
+      <input type="text" id="fName" placeholder="e.g. Bottled Water 500ml">
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Category</label>
+        <input type="text" id="fCategory" placeholder="e.g. Beverages">
+      </div>
+      <div class="form-group">
+        <label>Price (₱)</label>
+        <input type="number" id="fPrice" placeholder="0.00" step="0.01" min="0">
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Supplier</label>
+        <input type="text" id="fSupplier" placeholder="e.g. Intel Distributor">
+      </div>
+      <div class="form-group">
+        <label>Cost Price (₱)</label>
+        <input type="number" id="fCost" placeholder="0.00" step="0.01" min="0">
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Stock Quantity</label>
+        <input type="number" id="fStock" placeholder="0" min="0">
+      </div>
+      <div class="form-group">
+        <label>Low Stock Threshold</label>
+        <input type="number" id="fThreshold" placeholder="5" min="0">
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" id="saveProductBtn">Save Product</button>
+  </div>
+</div>
+
+<!-- SERVICE MODAL -->
+<div class="modal-overlay" id="serviceModalOverlay">
+  <div class="modal">
+    <span class="modal-close" id="closeServiceModal">✕</span>
+    <h2 id="serviceModalTitle">Add Service</h2>
+    <input type="hidden" id="editServiceId">
+    <div class="form-group">
+      <label>Service Name</label>
+      <input type="text" id="sName" placeholder="e.g. CPU Replacement">
+    </div>
+    <div class="form-group">
+      <label>Description (optional)</label>
+      <input type="text" id="sDescription" placeholder="e.g. Labor to remove and install a new CPU">
+    </div>
+    <div class="form-group">
+      <label>Service Price / Labor Fee (₱)</label>
+      <input type="number" id="sPrice" placeholder="0.00" step="0.01" min="0">
+    </div>
+    <button class="btn btn-primary btn-block" id="saveServiceBtn">Save Service</button>
+  </div>
+</div>
+
+<!-- EXPENSE MODAL -->
+<div class="modal-overlay" id="expenseModalOverlay">
+  <div class="modal">
+    <span class="modal-close" id="closeExpenseModal">✕</span>
+    <h2 id="expenseModalTitle">Add Expense</h2>
+    <input type="hidden" id="editExpenseId">
+    <div class="form-group">
+      <label>Category</label>
+      <input type="text" id="eCategory" placeholder="Food, Home, Service, Tools">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <input type="text" id="eDescription" placeholder="e.g. Staff lunch, repair tools">
+    </div>
+    <div class="form-group">
+      <label>Amount (₱)</label>
+      <input type="number" id="eAmount" placeholder="0.00" step="0.01" min="0">
+    </div>
+    <div class="form-group">
+      <label>Date</label>
+      <input type="date" id="eDate">
+    </div>
+    <button class="btn btn-primary btn-block" id="saveExpenseBtn">Save Expense</button>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="bookingModalOverlay">
+  <div class="modal">
+    <span class="modal-close" id="closeBookingModal">✕</span>
+    <h2 id="bookingModalTitle">Add Booking</h2>
+    <input type="hidden" id="editBookingId">
+    <div class="form-group">
+      <label>Customer Name</label>
+      <input type="text" id="bCustomer" placeholder="e.g. John Doe">
+    </div>
+    <div class="form-group">
+      <label>Service</label>
+      <input type="text" id="bService" placeholder="e.g. Computer Installation">
+    </div>
+    <div class="form-group">
+      <label>Type</label>
+      <select id="bType">
+        <option value="Repair">Repair</option>
+        <option value="Installation">Installation</option>
+        <option value="Maintenance">Maintenance</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Date</label>
+      <input type="date" id="bDate">
+    </div>
+    <div class="form-group">
+      <label>Status</label>
+      <select id="bStatus">
+        <option value="Scheduled">Scheduled</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Completed">Completed</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Notes</label>
+      <input type="text" id="bNotes" placeholder="e.g. Bring power adapter">
+    </div>
+    <button class="btn btn-primary btn-block" id="saveBookingBtn">Save Booking</button>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal-overlay" id="receiptModalOverlay">
+  <div class="modal" style="width:340px;">
+    <span class="modal-close" id="closeReceiptModal">✕</span>
+    <div id="receiptArea"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn btn-primary btn-block" id="downloadReceiptBtn">Download Receipt</button>
+      <button class="btn btn-outline btn-block" id="printReceiptBtn">Print</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ STORAGE LAYER (local-first, no server needed) ============ */
+const DB = {
+  getProducts(){ return JSON.parse(localStorage.getItem('sp_products') || '[]'); },
+  saveProducts(p){ localStorage.setItem('sp_products', JSON.stringify(p)); },
+  getSales(){ return JSON.parse(localStorage.getItem('sp_sales') || '[]'); },
+  saveSales(s){ localStorage.setItem('sp_sales', JSON.stringify(s)); },
+  getServices(){ return JSON.parse(localStorage.getItem('sp_services') || '[]'); },
+  saveServices(s){ localStorage.setItem('sp_services', JSON.stringify(s)); },
+  getExpenses(){ return JSON.parse(localStorage.getItem('sp_expenses') || '[]'); },
+  saveExpenses(e){ localStorage.setItem('sp_expenses', JSON.stringify(e)); },
+  getBookings(){ return JSON.parse(localStorage.getItem('sp_bookings') || '[]'); },
+  saveBookings(b){ localStorage.setItem('sp_bookings', JSON.stringify(b)); },
+};
+
+// seed demo data on first run only
+if(DB.getProducts().length === 0){
+  DB.saveProducts([
+    {id:crypto.randomUUID(), name:"CPU - Intel i5 (Part)", category:"Computer Parts", supplier:"Intel Distributor", cost:5200, price:6500, stock:5, threshold:2},
+    {id:crypto.randomUUID(), name:"RAM 8GB DDR4", category:"Computer Parts", supplier:"Kingston Supplier", cost:1200, price:1800, stock:8, threshold:3},
+    {id:crypto.randomUUID(), name:"SSD 480GB", category:"Computer Parts", supplier:"ADATA Vendor", cost:1600, price:2200, stock:6, threshold:2},
+    {id:crypto.randomUUID(), name:"Ballpen (Black)", category:"Stationery", supplier:"Office Supply Co.", cost:4, price:8, stock:3, threshold:5},
+  ]);
+}
+if(DB.getServices().length === 0){
+  DB.saveServices([
+    {id:crypto.randomUUID(), name:"CPU Replacement", description:"Labor to remove old CPU and install new one", price:300},
+    {id:crypto.randomUUID(), name:"RAM Upgrade / Installation", description:"Install additional or replacement RAM", price:150},
+    {id:crypto.randomUUID(), name:"Laptop Cleaning (Full Dust Out)", description:"Disassembly, cleaning, repaste", price:400},
+    {id:crypto.randomUUID(), name:"OS Reinstallation", description:"Fresh Windows install + driver setup", price:500},
+    {id:crypto.randomUUID(), name:"Diagnostic / Checkup", description:"Troubleshooting and diagnosis", price:150},
+  ]);
+}
+if(DB.getExpenses().length === 0){
+  DB.saveExpenses([
+    {id:crypto.randomUUID(), category:'Food', description:'Staff snacks and meals', amount:450, date:new Date().toISOString()},
+    {id:crypto.randomUUID(), category:'Tools', description:'Screwdriver set for repairs', amount:1200, date:new Date().toISOString()},
+  ]);
+}
+if(DB.getBookings().length === 0){
+  DB.saveBookings([
+    {id:crypto.randomUUID(), customer:'John Doe', service:'Laptop Installation', type:'Installation', date:new Date().toISOString(), status:'Scheduled', notes:'Bring power adapter.'},
+    {id:crypto.randomUUID(), customer:'Jane Smith', service:'Desktop Repair', type:'Repair', date:new Date(new Date().setDate(new Date().getDate()+1)).toISOString(), status:'Scheduled', notes:'Check overheating issue.'},
+  ]);
+}
+
+// cart item shape: {type:'product'|'service', refId, name, price, qty}
+let cart = [];
+let posMode = 'product'; // 'product' | 'service'
+let currentStoreName = "MASD PC SHOP STOCKS";
+
+/* ============ NAVIGATION ============ */
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    item.classList.add('active');
+    const page = item.dataset.page;
+    document.getElementById('page-'+page).classList.add('active');
+    document.getElementById('pageTitle').textContent = item.textContent.trim().replace(/^\S+\s/,'');
+    renderAll();
+  });
+});
+
+function setDate(){
+  document.getElementById('topDate').textContent = new Date().toLocaleString('en-US',{
+    weekday:'short', year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'
+  });
+}
+setDate();
+setInterval(setDate, 30000);
+
+/* ============ RENDER: DASHBOARD ============ */
+function renderDashboard(){
+  const products = DB.getProducts();
+  const sales = DB.getSales();
+  const today = new Date().toDateString();
+  const todaysSales = sales.filter(s => new Date(s.date).toDateString() === today && s.status !== 'voided');
+  const salesTotal = todaysSales.reduce((sum,s)=>sum+s.total,0);
+  const lowStock = products.filter(p => p.stock > 0 && p.stock <= p.threshold);
+  const now = new Date();
+  const monthSales = sales.filter(s => {
+    const d = new Date(s.date);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear() && s.status !== 'voided';
+  }).reduce((sum,s)=>sum+s.total,0);
+  const monthExpenses = DB.getExpenses().filter(e => {
+    const d = new Date(e.date);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }).reduce((sum,e)=>sum+e.amount,0);
+
+  const datePicker = document.getElementById('dashboardDatePicker');
+  let selectedDate = today;
+  if(datePicker){
+    if(!datePicker.value) datePicker.value = new Date().toISOString().slice(0,10);
+    selectedDate = new Date(datePicker.value).toDateString();
+  }
+  const selectedSales = sales.filter(s => new Date(s.date).toDateString() === selectedDate && s.status !== 'voided').reduce((sum,s)=>sum+s.total,0);
+  const selectedBookings = DB.getBookings().filter(b => new Date(b.date).toDateString() === selectedDate).length;
+
+  document.getElementById('statSalesToday').textContent = '₱' + salesTotal.toFixed(2);
+  document.getElementById('statTxToday').textContent = todaysSales.length;
+  document.getElementById('statProducts').textContent = products.length;
+  document.getElementById('statLowStock').textContent = lowStock.length;
+  document.getElementById('statMonthSales').textContent = '₱' + monthSales.toFixed(2);
+  document.getElementById('statExpenses').textContent = '₱' + monthExpenses.toFixed(2);
+  if(datePicker){
+    document.getElementById('dashboardDateSales').textContent = '₱' + selectedSales.toFixed(2);
+    document.getElementById('dashboardDateServices').textContent = selectedBookings;
+  }
+
+  const tbody = document.getElementById('lowStockTable');
+  tbody.innerHTML = lowStock.length ? lowStock.map(p=>`
+    <tr><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.category)}</td><td>${p.stock}</td>
+    <td><span class="badge low">Low Stock</span></td></tr>`).join('') :
+    `<tr><td colspan="4" style="text-align:center;color:var(--gray);">All stock levels are healthy</td></tr>`;
+}
+
+/* ============ RENDER: PRODUCTS ============ */
+function renderProducts(filter=''){
+  const products = DB.getProducts().filter(p =>
+    p.name.toLowerCase().includes(filter.toLowerCase()) ||
+    p.category.toLowerCase().includes(filter.toLowerCase()) ||
+    (p.supplier || '').toLowerCase().includes(filter.toLowerCase())
+  );
+  const tbody = document.getElementById('productsTable');
+  if(products.length===0){
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--gray);">No products found</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = products.map(p=>{
+    let status = `<span class="badge ok">In Stock</span>`;
+    if(p.stock === 0) status = `<span class="badge out">Out of Stock</span>`;
+    else if(p.stock <= p.threshold) status = `<span class="badge low">Low Stock</span>`;
+    return `<tr>
+      <td>${escapeHtml(p.name)}</td>
+      <td>${escapeHtml(p.category)}</td>
+      <td>${escapeHtml(p.supplier || 'Unknown')}</td>
+      <td>₱${(p.cost || 0).toFixed(2)}</td>
+      <td>₱${p.price.toFixed(2)}</td>
+      <td>${p.stock}</td>
+      <td>${status}</td>
+      <td class="row-actions">
+        <button class="btn btn-outline btn-sm" onclick="openEditProduct('${p.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ============ RENDER: SERVICES ============ */
+function renderServices(filter=''){
+  const services = DB.getServices().filter(s =>
+    s.name.toLowerCase().includes(filter.toLowerCase()) ||
+    s.description.toLowerCase().includes(filter.toLowerCase())
+  );
+  const tbody = document.getElementById('servicesTable');
+  if(services.length===0){
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--gray);">No services found</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = services.map(s=>`
+    <tr>
+      <td>${escapeHtml(s.name)}</td>
+      <td>${escapeHtml(s.description || '—')}</td>
+      <td>₱${s.price.toFixed(2)}</td>
+      <td class="row-actions">
+        <button class="btn btn-outline btn-sm" onclick="openEditService('${s.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteService('${s.id}')">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+
+/* ============ RENDER: POS ============ */
+document.getElementById('posTabProducts').addEventListener('click', ()=>{
+  posMode = 'product';
+  document.getElementById('posTabProducts').classList.add('active');
+  document.getElementById('posTabServices').classList.remove('active');
+  document.getElementById('posSearch').placeholder = 'Search products to add to cart...';
+  renderPos(document.getElementById('posSearch').value);
+});
+document.getElementById('posTabServices').addEventListener('click', ()=>{
+  posMode = 'service';
+  document.getElementById('posTabServices').classList.add('active');
+  document.getElementById('posTabProducts').classList.remove('active');
+  document.getElementById('posSearch').placeholder = 'Search services to add to cart...';
+  renderPos(document.getElementById('posSearch').value);
+});
+
+function renderPos(filter=''){
+  const grid = document.getElementById('posProductGrid');
+  if(posMode === 'product'){
+    const products = DB.getProducts().filter(p => p.name.toLowerCase().includes(filter.toLowerCase()));
+    grid.innerHTML = products.map(p=>`
+      <div class="product-tile ${p.stock===0?'disabled':''}" onclick="${p.stock===0?'':`addProductToCart('${p.id}')`}">
+        <div class="pname">${escapeHtml(p.name)}</div>
+        <div class="pprice">₱${p.price.toFixed(2)}</div>
+        <div class="pstock">${p.stock===0?'Out of stock':p.stock+' in stock'}</div>
+      </div>
+    `).join('') || `<div class="empty-state">No products match your search</div>`;
+  } else {
+    const services = DB.getServices().filter(s => s.name.toLowerCase().includes(filter.toLowerCase()));
+    grid.innerHTML = services.map(s=>`
+      <div class="product-tile" onclick="addServiceToCart('${s.id}')">
+        <div class="pname">${escapeHtml(s.name)}</div>
+        <div class="pprice">₱${s.price.toFixed(2)}</div>
+        <div class="pstock">🔧 Service / Labor</div>
+      </div>
+    `).join('') || `<div class="empty-state">No services match your search</div>`;
+  }
+  renderCart();
+}
+
+function addProductToCart(productId){
+  const product = DB.getProducts().find(p=>p.id===productId);
+  if(!product || product.stock===0) return;
+  const existing = cart.find(c=>c.type==='product' && c.refId===productId);
+  if(existing){
+    if(existing.qty < product.stock) existing.qty++;
+    else alert('No more stock available for this item.');
+  } else {
+    cart.push({type:'product', refId:productId, name:product.name, price:product.price, qty:1});
+  }
+  renderCart();
+}
+
+function addServiceToCart(serviceId){
+  const service = DB.getServices().find(s=>s.id===serviceId);
+  if(!service) return;
+  const existing = cart.find(c=>c.type==='service' && c.refId===serviceId);
+  if(existing){
+    existing.qty++;
+  } else {
+    cart.push({type:'service', refId:serviceId, name:service.name, price:service.price, qty:1});
+  }
+  renderCart();
+}
+
+function changeQty(type, refId, delta){
+  const item = cart.find(c=>c.type===type && c.refId===refId);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty <= 0){
+    cart = cart.filter(c=>!(c.type===type && c.refId===refId));
+  } else if(type==='product'){
+    const product = DB.getProducts().find(p=>p.id===refId);
+    if(product && item.qty > product.stock){
+      item.qty = product.stock;
+      alert('No more stock available for this item.');
+    }
+  }
+  renderCart();
+}
+
+function renderCart(){
+  const container = document.getElementById('cartItems');
+  if(cart.length===0){
+    container.innerHTML = `<div class="empty-cart">Cart is empty. Click a product or service to add it.</div>`;
+  } else {
+    container.innerHTML = cart.map(c=>`
+      <div class="cart-row">
+        <div>${escapeHtml(c.name)} ${c.type==='service'?'<span class="badge low" style="margin-left:4px;">Service</span>':''}<br><span style="color:var(--gray);font-size:11.5px;">₱${c.price.toFixed(2)} each</span></div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty('${c.type}','${c.refId}',-1)">−</button>
+          <span>${c.qty}</span>
+          <button class="qty-btn" onclick="changeQty('${c.type}','${c.refId}',1)">+</button>
+        </div>
+        <div style="font-weight:600;">₱${(c.price*c.qty).toFixed(2)}</div>
+      </div>
+    `).join('');
+  }
+  const subtotal = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  document.getElementById('cartSubtotal').textContent = '₱'+subtotal.toFixed(2);
+  document.getElementById('cartTotal').textContent = '₱'+subtotal.toFixed(2);
+}
+
+document.getElementById('clearCartBtn').addEventListener('click', ()=>{
+  cart = [];
+  renderCart();
+});
+
+document.getElementById('completeSaleBtn').addEventListener('click', ()=>{
+  if(cart.length===0){ alert('Cart is empty.'); return; }
+  const products = DB.getProducts();
+  // deduct stock only for product-type items (services don't consume stock themselves)
+  cart.forEach(c=>{
+    if(c.type === 'product'){
+      const p = products.find(pr=>pr.id===c.refId);
+      if(p) p.stock = Math.max(0, p.stock - c.qty);
+    }
+  });
+  DB.saveProducts(products);
+
+  const total = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const paymentMethod = document.getElementById('paymentMethod').value;
+  const sale = {
+    id: 'RCPT-' + Date.now().toString().slice(-8),
+    date: new Date().toISOString(),
+    items: [...cart],
+    total,
+    paymentMethod,
+    status: 'completed'
+  };
+  const sales = DB.getSales();
+  sales.unshift(sale);
+  DB.saveSales(sales);
+
+  showReceipt(sale);
+  cart = [];
+  renderAll();
+});
+
+/* ============ RECEIPT ============ */
+function showReceipt(sale){
+  const area = document.getElementById('receiptArea');
+  const dateStr = new Date(sale.date).toLocaleString();
+  area.innerHTML = `
+    <div class="center"><strong>${escapeHtml(currentStoreName)}</strong></div>
+    <div class="center">Official Receipt</div>
+    <hr>
+    <div class="rline"><span>Receipt #</span><span>${sale.id}</span></div>
+    <div class="rline"><span>Date</span><span>${dateStr}</span></div>
+    <div class="rline"><span>Payment</span><span>${escapeHtml(sale.paymentMethod || 'Cash')}</span></div>
+    <hr>
+    <div class="rline"><span>Item</span><span>Amount</span></div>
+    ${sale.items.map(i=>`
+      <div class="rline"><span>${escapeHtml(i.name)}${i.type==='service'?' (Service)':''} x${i.qty}</span><span>₱${(i.price*i.qty).toFixed(2)}</span></div>
+    `).join('')}
+    <hr>
+    <div class="rline"><strong>TOTAL</strong><strong>₱${sale.total.toFixed(2)}</strong></div>
+    <hr>
+    ${sale.status==='voided' ? '<div class="center" style="font-weight:700;">*** VOIDED / RETURNED ***</div><hr>' : ''}
+    <div class="center">Thank you for your purchase!</div>
+  `;
+  area.dataset.saleId = sale.id;
+  document.getElementById('receiptModalOverlay').classList.add('active');
+}
+
+function viewReceiptFromHistory(saleId){
+  const sale = DB.getSales().find(s=>s.id===saleId);
+  if(sale) showReceipt(sale);
+}
+
+document.getElementById('closeReceiptModal').addEventListener('click', ()=>{
+  document.getElementById('receiptModalOverlay').classList.remove('active');
+});
+
+document.getElementById('downloadReceiptBtn').addEventListener('click', ()=>{
+  const saleId = document.getElementById('receiptArea').dataset.saleId;
+  const sale = DB.getSales().find(s=>s.id===saleId);
+  if(!sale) return;
+  let text = `${currentStoreName}\nOfficial Receipt\n`;
+  text += `------------------------------\n`;
+  text += `Receipt #: ${sale.id}\n`;
+  text += `Date: ${new Date(sale.date).toLocaleString()}\n`;
+  text += `Payment: ${sale.paymentMethod || 'Cash'}\n`;
+  text += `------------------------------\n`;
+  text += `Item                             Amount\n`;
+  text += `------------------------------\n`;
+  sale.items.forEach(i=>{
+    text += `${i.name}${i.type==='service'?' (Service)':''} x${i.qty}  ₱${(i.price*i.qty).toFixed(2)}\n`;
+  });
+  text += `------------------------------\n`;
+  text += `TOTAL: ₱${sale.total.toFixed(2)}\n`;
+  text += `------------------------------\n`;
+  text += `Thank you for your purchase!\n`;
+
+  const blob = new Blob([text], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${sale.id}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('printReceiptBtn').addEventListener('click', ()=>{
+  const content = document.getElementById('receiptArea').innerHTML;
+  const win = window.open('', '', 'width=400,height=600');
+  win.document.write(`
+    <html><head><title>Receipt</title>
+    <style>
+      body{font-family:'Courier New',monospace;font-size:12.5px;padding:16px;}
+      hr{border:none;border-top:1px dashed #000;margin:8px 0;}
+      .rline{display:flex;justify-content:space-between;}
+      .center{text-align:center;}
+    </style></head><body>${content}</body></html>
+  `);
+  win.document.close();
+  win.print();
+});
+
+/* ============ RENDER: HISTORY ============ */
+function renderHistory(){
+  const sales = DB.getSales();
+  const tbody = document.getElementById('historyTable');
+  if(sales.length===0){
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--gray);">No sales recorded yet</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = sales.map(s=>{
+    const voided = s.status === 'voided';
+    return `
+    <tr style="${voided?'opacity:0.55;':''}">
+      <td>${s.id}</td>
+      <td>${new Date(s.date).toLocaleString()}</td>
+      <td>${s.items.map(i=>`${escapeHtml(i.name)} x${i.qty}`).join('<br>')}</td>
+      <td>${escapeHtml(s.paymentMethod || 'Cash')}</td>
+      <td>₱${s.total.toFixed(2)}</td>
+      <td>${voided ? '<span class="badge out">Voided / Returned</span>' : '<span class="badge ok">Completed</span>'}</td>
+      <td>${s.returnReason ? escapeHtml(s.returnReason.charAt(0).toUpperCase()+s.returnReason.slice(1)) : '—'}</td>
+      <td class="row-actions">
+        <button class="btn btn-outline btn-sm" onclick="viewReceiptFromHistory('${s.id}')">View</button>
+        ${voided ? '' : `<button class="btn btn-danger btn-sm" onclick="voidSale('${s.id}')">Delete / Return</button>`}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function voidSale(saleId){
+  const sales = DB.getSales();
+  const sale = sales.find(s=>s.id===saleId);
+  if(!sale) return;
+
+  const validReasons = ['defective','damage','other'];
+  let reason = prompt('Return reason (defective, damage, other):', 'defective');
+  if(reason === null) return;
+  reason = reason.trim().toLowerCase();
+  if(!validReasons.includes(reason)){
+    alert('Please enter one of: defective, damage, other.');
+    return;
+  }
+
+  if(!confirm(`Delete this sale? Reason: ${reason}. If the customer is returning items, stock will be added back automatically for any products in this sale. This cannot be undone.`)) return;
+
+  // restore stock for product-type items only
+  const products = DB.getProducts();
+  sale.items.forEach(i=>{
+    if(i.type === 'product'){
+      const p = products.find(pr=>pr.id===i.refId);
+      if(p) p.stock += i.qty;
+    }
+  });
+  DB.saveProducts(products);
+
+  sale.status = 'voided';
+  sale.returnReason = reason;
+  DB.saveSales(sales);
+  renderAll();
+}
+
+/* ============ PRODUCT MODAL / CRUD ============ */
+document.getElementById('addProductBtn').addEventListener('click', ()=>{
+  document.getElementById('productModalTitle').textContent = 'Add Product';
+  document.getElementById('editProductId').value = '';
+  document.getElementById('fName').value = '';
+  document.getElementById('fCategory').value = '';
+  document.getElementById('fPrice').value = '';
+  document.getElementById('fSupplier').value = '';
+  document.getElementById('fCost').value = '';
+  document.getElementById('fStock').value = '';
+  document.getElementById('fThreshold').value = '5';
+  document.getElementById('productModalOverlay').classList.add('active');
+});
+
+function openEditProduct(id){
+  const p = DB.getProducts().find(pr=>pr.id===id);
+  if(!p) return;
+  document.getElementById('productModalTitle').textContent = 'Edit Product';
+  document.getElementById('editProductId').value = p.id;
+  document.getElementById('fName').value = p.name;
+  document.getElementById('fCategory').value = p.category;
+  document.getElementById('fPrice').value = p.price;
+  document.getElementById('fSupplier').value = p.supplier || '';
+  document.getElementById('fCost').value = p.cost || '';
+  document.getElementById('fStock').value = p.stock;
+  document.getElementById('fThreshold').value = p.threshold;
+  document.getElementById('productModalOverlay').classList.add('active');
+}
+
+function deleteProduct(id){
+  if(!confirm('Delete this product? This cannot be undone.')) return;
+  const products = DB.getProducts().filter(p=>p.id!==id);
+  DB.saveProducts(products);
+  renderAll();
+}
+
+document.getElementById('saveProductBtn').addEventListener('click', ()=>{
+  const id = document.getElementById('editProductId').value;
+  const name = document.getElementById('fName').value.trim();
+  const category = document.getElementById('fCategory').value.trim() || 'General';
+  const supplier = document.getElementById('fSupplier').value.trim() || 'Unknown';
+  const price = parseFloat(document.getElementById('fPrice').value);
+  const cost = parseFloat(document.getElementById('fCost').value) || 0;
+  const stock = parseInt(document.getElementById('fStock').value);
+  const threshold = parseInt(document.getElementById('fThreshold').value) || 5;
+
+  if(!name || isNaN(price) || price < 0 || isNaN(stock) || stock < 0 || isNaN(cost) || cost < 0){
+    alert('Please fill in valid product name, supplier, cost, price, and stock quantity.');
+    return;
+  }
+
+  const products = DB.getProducts();
+  if(id){
+    const p = products.find(pr=>pr.id===id);
+    Object.assign(p, {name, category, supplier, price, cost, stock, threshold});
+  } else {
+    products.push({id:crypto.randomUUID(), name, category, supplier, price, cost, stock, threshold});
+  }
+  DB.saveProducts(products);
+  document.getElementById('productModalOverlay').classList.remove('active');
+  renderAll();
+});
+
+document.getElementById('addExpenseBtn').addEventListener('click', ()=>{
+  document.getElementById('expenseModalTitle').textContent = 'Add Expense';
+  document.getElementById('editExpenseId').value = '';
+  document.getElementById('eCategory').value = '';
+  document.getElementById('eDescription').value = '';
+  document.getElementById('eAmount').value = '';
+  document.getElementById('eDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('expenseModalOverlay').classList.add('active');
+});
+
+document.getElementById('closeExpenseModal').addEventListener('click', ()=>{
+  document.getElementById('expenseModalOverlay').classList.remove('active');
+});
+
+document.getElementById('saveExpenseBtn').addEventListener('click', ()=>{
+  const id = document.getElementById('editExpenseId').value;
+  const category = document.getElementById('eCategory').value.trim() || 'Other';
+  const description = document.getElementById('eDescription').value.trim();
+  const amount = parseFloat(document.getElementById('eAmount').value);
+  const date = document.getElementById('eDate').value;
+
+  if(!category || isNaN(amount) || amount < 0 || !date){
+    alert('Please enter a valid expense category, amount, and date.');
+    return;
+  }
+
+  const expenses = DB.getExpenses();
+  if(id){
+    const expense = expenses.find(x=>x.id===id);
+    Object.assign(expense, {category, description, amount, date});
+  } else {
+    expenses.push({id:crypto.randomUUID(), category, description, amount, date});
+  }
+  DB.saveExpenses(expenses);
+  document.getElementById('expenseModalOverlay').classList.remove('active');
+  renderAll();
+});
+
+window.openEditExpense = function(id){
+  const expense = DB.getExpenses().find(x=>x.id===id);
+  if(!expense) return;
+  document.getElementById('expenseModalTitle').textContent = 'Edit Expense';
+  document.getElementById('editExpenseId').value = expense.id;
+  document.getElementById('eCategory').value = expense.category;
+  document.getElementById('eDescription').value = expense.description;
+  document.getElementById('eAmount').value = expense.amount;
+  document.getElementById('eDate').value = new Date(expense.date).toISOString().slice(0,10);
+  document.getElementById('expenseModalOverlay').classList.add('active');
+};
+
+window.deleteExpense = function(id){
+  if(!confirm('Delete this expense? This cannot be undone.')) return;
+  const expenses = DB.getExpenses().filter(x=>x.id!==id);
+  DB.saveExpenses(expenses);
+  renderAll();
+};
+
+document.getElementById('addBookingBtn').addEventListener('click', ()=>{
+  document.getElementById('bookingModalTitle').textContent = 'Add Booking';
+  document.getElementById('editBookingId').value = '';
+  document.getElementById('bCustomer').value = '';
+  document.getElementById('bService').value = '';
+  document.getElementById('bType').value = 'Repair';
+  document.getElementById('bDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('bStatus').value = 'Scheduled';
+  document.getElementById('bNotes').value = '';
+  document.getElementById('bookingModalOverlay').classList.add('active');
+});
+
+document.getElementById('closeBookingModal').addEventListener('click', ()=>{
+  document.getElementById('bookingModalOverlay').classList.remove('active');
+});
+
+document.getElementById('saveBookingBtn').addEventListener('click', ()=>{
+  const id = document.getElementById('editBookingId').value;
+  const customer = document.getElementById('bCustomer').value.trim();
+  const service = document.getElementById('bService').value.trim();
+  const type = document.getElementById('bType').value;
+  const date = document.getElementById('bDate').value;
+  const status = document.getElementById('bStatus').value;
+  const notes = document.getElementById('bNotes').value.trim();
+
+  if(!customer || !service || !date){
+    alert('Please enter customer name, service, and booking date.');
+    return;
+  }
+
+  const bookings = DB.getBookings();
+  if(id){
+    const booking = bookings.find(b=>b.id===id);
+    Object.assign(booking, {customer, service, type, date: new Date(date).toISOString(), status, notes});
+  } else {
+    bookings.push({id:crypto.randomUUID(), customer, service, type, date: new Date(date).toISOString(), status, notes});
+  }
+
+  DB.saveBookings(bookings);
+  document.getElementById('bookingModalOverlay').classList.remove('active');
+  renderAll();
+});
+
+function renderExpenses(){
+  const expenses = DB.getExpenses().sort((a,b)=>new Date(b.date) - new Date(a.date));
+  const tbody = document.getElementById('expensesTable');
+  if(expenses.length===0){
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--gray);">No expenses recorded yet</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = expenses.map(e=>`
+    <tr>
+      <td>${new Date(e.date).toLocaleDateString()}</td>
+      <td>${escapeHtml(e.category)}</td>
+      <td>${escapeHtml(e.description || '—')}</td>
+      <td>₱${e.amount.toFixed(2)}</td>
+      <td class="row-actions">
+        <button class="btn btn-outline btn-sm" onclick="openEditExpense('${e.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteExpense('${e.id}')">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function openEditBooking(id){
+  const booking = DB.getBookings().find(b=>b.id===id);
+  if(!booking) return;
+  document.getElementById('bookingModalTitle').textContent = 'Edit Booking';
+  document.getElementById('editBookingId').value = booking.id;
+  document.getElementById('bCustomer').value = booking.customer;
+  document.getElementById('bService').value = booking.service;
+  document.getElementById('bType').value = booking.type;
+  document.getElementById('bDate').value = new Date(booking.date).toISOString().slice(0,10);
+  document.getElementById('bStatus').value = booking.status;
+  document.getElementById('bNotes').value = booking.notes || '';
+  document.getElementById('bookingModalOverlay').classList.add('active');
+}
+
+function deleteBooking(id){
+  if(!confirm('Delete this booking? This cannot be undone.')) return;
+  const bookings = DB.getBookings().filter(b=>b.id!==id);
+  DB.saveBookings(bookings);
+  renderAll();
+}
+
+function renderBookings(filter=''){
+  const bookings = DB.getBookings().filter(b =>
+    b.customer.toLowerCase().includes(filter.toLowerCase()) ||
+    b.service.toLowerCase().includes(filter.toLowerCase()) ||
+    b.type.toLowerCase().includes(filter.toLowerCase()) ||
+    b.status.toLowerCase().includes(filter.toLowerCase())
+  );
+  const tbody = document.getElementById('bookingsTable');
+  if(bookings.length===0){
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--gray);">No bookings found</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = bookings.map(b=>`
+    <tr>
+      <td>${new Date(b.date).toLocaleDateString()}</td>
+      <td>${escapeHtml(b.customer)}</td>
+      <td>${escapeHtml(b.service)}</td>
+      <td>${escapeHtml(b.type)}</td>
+      <td>${escapeHtml(b.status)}</td>
+      <td>${escapeHtml(b.notes || '—')}</td>
+      <td class="row-actions">
+        <button class="btn btn-outline btn-sm" onclick="openEditBooking('${b.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteBooking('${b.id}')">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ============ SERVICE MODAL / CRUD ============ */
+document.getElementById('addServiceBtn').addEventListener('click', ()=>{
+  document.getElementById('serviceModalTitle').textContent = 'Add Service';
+  document.getElementById('editServiceId').value = '';
+  document.getElementById('sName').value = '';
+  document.getElementById('sDescription').value = '';
+  document.getElementById('sPrice').value = '';
+  document.getElementById('serviceModalOverlay').classList.add('active');
+});
+
+document.getElementById('closeServiceModal').addEventListener('click', ()=>{
+  document.getElementById('serviceModalOverlay').classList.remove('active');
+});
+
+function openEditService(id){
+  const s = DB.getServices().find(sv=>sv.id===id);
+  if(!s) return;
+  document.getElementById('serviceModalTitle').textContent = 'Edit Service';
+  document.getElementById('editServiceId').value = s.id;
+  document.getElementById('sName').value = s.name;
+  document.getElementById('sDescription').value = s.description || '';
+  document.getElementById('sPrice').value = s.price;
+  document.getElementById('serviceModalOverlay').classList.add('active');
+}
+
+function deleteService(id){
+  if(!confirm('Delete this service? This cannot be undone.')) return;
+  const services = DB.getServices().filter(s=>s.id!==id);
+  DB.saveServices(services);
+  renderAll();
+}
+
+document.getElementById('saveServiceBtn').addEventListener('click', ()=>{
+  const id = document.getElementById('editServiceId').value;
+  const name = document.getElementById('sName').value.trim();
+  const description = document.getElementById('sDescription').value.trim();
+  const price = parseFloat(document.getElementById('sPrice').value);
+
+  if(!name || isNaN(price) || price < 0){
+    alert('Please fill in a valid service name and price.');
+    return;
+  }
+
+  const services = DB.getServices();
+  if(id){
+    const s = services.find(sv=>sv.id===id);
+    Object.assign(s, {name, description, price});
+  } else {
+    services.push({id:crypto.randomUUID(), name, description, price});
+  }
+  DB.saveServices(services);
+  document.getElementById('serviceModalOverlay').classList.remove('active');
+  renderAll();
+});
+
+/* ============ SEARCH ============ */
+document.getElementById('productSearch').addEventListener('input', e=>renderProducts(e.target.value));
+document.getElementById('posSearch').addEventListener('input', e=>renderPos(e.target.value));
+document.getElementById('serviceSearch').addEventListener('input', e=>renderServices(e.target.value));
+document.getElementById('bookingSearch').addEventListener('input', e=>renderBookings(e.target.value));
+document.getElementById('dashboardDatePicker')?.addEventListener('change', renderDashboard);
+
+document.getElementById('expenseSearch')?.addEventListener('input', e=>renderExpenses(e.target.value));
+
+/* ============ HELPERS ============ */
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str ?? '';
+  return div.innerHTML;
+}
+
+function renderAll(){
+  renderDashboard();
+  renderProducts(document.getElementById('productSearch').value);
+  renderServices(document.getElementById('serviceSearch').value);
+  renderBookings(document.getElementById('bookingSearch') ? document.getElementById('bookingSearch').value : '');
+  renderPos(document.getElementById('posSearch').value);
+  renderExpenses();
+  renderHistory();
+}
+
+renderAll();
+</script>
+</body>
+</html>
